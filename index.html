@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather  Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-cloud-sun"></i>Dynamic  Weather Dashboard</h1>
+            <p>Real-time weather dashboard</p>
+            <div class="quote-section" id="quoteSection">
+                <i class="fas fa-quote-left"></i>
+                <p id="weatherQuote">The sun always shines above the clouds.</p>
+                <span id="quoteAuthor">— Paul F. Davis</span>
+            </div>
+            <div class="header-controls">
+                <button class="unit-toggle" id="unitToggle">
+                    <i class="fas fa-temperature-high"></i> °C
+                </button>
+            </div>
+        </header>
+
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="cityInput" placeholder="Enter city name (e.g., New Delhi, Mumbai)...">
+                <button id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+            <button class="location-btn" id="locationBtn" title="Use my location">
+                <i class="fas fa-location-crosshairs"></i>
+            </button>
+        </div>
+
+        <!-- Favorites Section -->
+        <div class="favorites-section" id="favoritesSection">
+            <h3><i class="fas fa-star"></i> Favorite Cities</h3>
+            <div class="favorites-container" id="favoritesContainer">
+                <div class="no-favorites">No favorite cities yet. Add some!</div>
+            </div>
+        </div>
+
+        <div id="errorMessage" class="error-message hidden"></div>
+        <div id="loadingMessage" class="loading hidden">
+            <i class="fas fa-spinner"></i> Loading weather data...
+        </div>
+
+        <div id="mainWeather" class="main-weather hidden">
+            <div class="weather-actions">
+                <button class="action-btn" id="addFavoriteBtn" title="Add to favorites">
+                    <i class="fas fa-star"></i>
+                </button>
+                <button class="action-btn" id="shareBtn" title="Share weather">
+                    <i class="fas fa-share-nodes"></i>
+                </button>
+            </div>
+
+            <div class="weather-header">
+                <div class="location-info">
+                    <h2 id="cityName">---</h2>
+                    <p id="dateTime">---</p>
+                </div>
+                <div class="current-temp">
+                    <div class="temp-display" id="temperature">--°</div>
+                    <div class="weather-icon" id="mainIcon">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                    <div class="weather-description" id="description">---</div>
+                </div>
+            </div>
+
+            <div class="weather-details">
+                <div class="detail-item">
+                    <i class="fas fa-temperature-high"></i>
+                    <div class="detail-label">Feels Like</div>
+                    <div class="detail-value" id="feelsLike">--°</div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-tint"></i>
+                    <div class="detail-label">Humidity</div>
+                    <div class="detail-value" id="humidity">--%</div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-wind"></i>
+                    <div class="detail-label">Wind Speed</div>
+                    <div class="detail-value" id="windSpeed">-- km/h</div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-gauge-high"></i>
+                    <div class="detail-label">Pressure</div>
+                    <div class="detail-value" id="pressure">-- hPa</div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-eye"></i>
+                    <div class="detail-label">Visibility</div>
+                    <div class="detail-value" id="visibility">-- km</div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-cloud"></i>
+                    <div class="detail-label">Cloudiness</div>
+                    <div class="detail-value" id="cloudiness">--%</div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-sun"></i>
+                    <div class="detail-label">Sunrise</div>
+                    <div class="detail-value" id="sunrise">--:--</div>
+                </div>
+                <div class="detail-item">
+                    <i class="fas fa-moon"></i>
+                    <div class="detail-label">Sunset</div>
+                    <div class="detail-value" id="sunset">--:--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Air Quality Section -->
+        <div class="aqi-section hidden" id="aqiSection">
+            <h3><i class="fas fa-lungs"></i> Air Quality Index</h3>
+            <div class="aqi-card">
+                <div class="aqi-value" id="aqiValue">--</div>
+                <div class="aqi-label" id="aqiLabel">Loading...</div>
+                <div class="aqi-description" id="aqiDescription">Checking air quality...</div>
+                <div class="aqi-components" id="aqiComponents"></div>
+            </div>
+        </div>
+
+        <!-- Hourly Forecast Chart -->
+        <div class="chart-section hidden" id="chartSection">
+            <h3><i class="fas fa-chart-line"></i> 24-Hour Temperature Forecast</h3>
+            <div class="chart-container">
+                <canvas id="tempChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Hourly Forecast Cards -->
+        <div class="hourly-section hidden" id="hourlySection">
+            <h3><i class="fas fa-clock"></i> Hourly Forecast</h3>
+            <div class="hourly-container" id="hourlyContainer"></div>
+        </div>
+
+        <!-- 5-Day Forecast -->
+        <div class="forecast-section hidden" id="forecastSection">
+            <h3><i class="fas fa-calendar-days"></i> 5-Day Forecast</h3>
+            <div class="forecast-container" id="forecastContainer"></div>
+        </div>
+
+        <!-- Compare Cities Section -->
+        <div class="compare-section" id="compareSection">
+            <h3><i class="fas fa-code-compare"></i> Compare Cities Weather</h3>
+            <div class="compare-controls">
+                <input type="text" id="compareCity1" placeholder="City 1 (e.g., Mumbai)">
+                <input type="text" id="compareCity2" placeholder="City 2 (e.g., Delhi)">
+                <button id="compareBtn"><i class="fas fa-arrows-left-right"></i> Compare</button>
+            </div>
+            <div class="compare-container" id="compareContainer"></div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="modal hidden" id="shareModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h3><i class="fas fa-share-nodes"></i> Share Weather</h3>
+            <div class="share-text" id="shareText"></div>
+            <button class="copy-btn" id="copyBtn">
+                <i class="fas fa-copy"></i> Copy to Clipboard
+            </button>
+            <div class="copy-success hidden" id="copySuccess">
+                <i class="fas fa-check"></i> Copied!
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
